@@ -1,9 +1,31 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-11-13T14:10:19-03:00",
+  "atualizadoEm": "2026-11-27T11:12:34-03:00",
   "fonte": "https://www.tjsp.jus.br/Indisponibilidade/Comunicados",
-  "totalComunicados": 473,
+  "totalComunicados": 474,
   "itens": [
+    {
+      "id": "tjsp-84328-20261127",
+      "codigo": 84328,
+      "data": "27/11/2026",
+      "dataPublicacao": "27/11/2026",
+      "titulo": "27/11/2026 – INDISPONIBILIDADE DO SISTEMA EPROC",
+      "sistema": "eproc",
+      "gravidade": "normal",
+      "aplicavel": true,
+      "escopo": "eproc",
+      "motivoNaoAplicavel": null,
+      "superior60": true,
+      "inicio": "08:00",
+      "fim": "10:40",
+      "duracaoMin": 160,
+      "horario": "8h00 às 10h40",
+      "link": "https://www.tjsp.jus.br/Indisponibilidade/Comunicado?codigoComunicado=84328&pagina=1",
+      "resumo": "O sistema EPROC apresentou Indisponibilidade, por tempo superior a 60 minutos, das 8h00 às 10h40 do dia 27/11/2026.",
+      "revisar": false,
+      "motivoRevisar": null,
+      "detectadoEm": "2026-11-27T11:12:34-03:00"
+    },
     {
       "id": "tjsp-83216-20261113",
       "codigo": 83216,
