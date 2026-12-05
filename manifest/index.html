@@ -124,13 +124,15 @@
                     </optgroup>
                     <optgroup label="Audiência">
                         <option value="ausencia">Justificativa de Ausência à Audiência</option>
-                        <option value="audiencia">Redesignação / Audiência por Vídeo ou Presencial</option>
+                        <option value="audiencia">Audiência: Mudar Data / Vídeo / Presencial / Pedir Conciliação</option>
                     </optgroup>
                     <optgroup label="Acordo, pagamento e levantamento">
+                        <option value="acordo">Acordo entre as Partes (as duas assinam - homologação)</option>
                         <option value="proposta">Proposta de Acordo / Parcelamento</option>
                         <option value="respostaProposta">Resposta à Proposta de Acordo</option>
                         <option value="quitacao">Informação de Pagamento / Quitação</option>
                         <option value="levantamento">Levantamento de Valores (MLE) - dados bancários</option>
+                        <option value="parcelamento916">Parcelamento Legal - art. 916 do CPC (com cálculo)</option>
                         <option value="descumprimento">Descumprimento de Acordo (com cálculo)</option>
                     </optgroup>
                     <optgroup label="Execução">
@@ -254,7 +256,7 @@
 
                 <!-- Execução: descumprimento de acordo / cumprimento de sentença -->
                 <div id="execucao-section" class="hidden mt-5 space-y-5">
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div id="exec-quem-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3">
                         <div>
                             <label class="lbl" for="exec-solicitante">Quem pede</label>
                             <select id="exec-solicitante" class="inp auto-field">
@@ -298,7 +300,7 @@
                         </select>
                     </div>
                     <div>
-                        <h3 class="text-sm font-bold text-gray-700 mb-2">Cálculo <span class="font-normal text-gray-400">(atualiza sozinho e vai anexo ao PDF)</span></h3>
+                        <h3 class="text-sm font-bold text-gray-700 mb-2"><span id="calc-heading">Cálculo</span> <span class="font-normal text-gray-400">(atualiza sozinho e vai anexo ao PDF)</span></h3>
                         <div id="calc-mount-manifest" class="border border-indigo-100 bg-indigo-50/40 rounded-xl p-3 md:p-4"></div>
                     </div>
                 </div>
@@ -547,8 +549,9 @@
                             <label><input type="radio" name="aud-pedido" value="redesignar" checked><span>Mudar a data</span></label>
                             <label><input type="radio" name="aud-pedido" value="virtual"><span>Participar por vídeo</span></label>
                             <label><input type="radio" name="aud-pedido" value="presencial"><span>Participar presencialmente (sem internet/celular)</span></label>
+                            <label><input type="radio" name="aud-pedido" value="conciliacao"><span>Pedir audiência de conciliação</span></label>
                         </div>
-                        <div class="grid grid-cols-1 md:grid-cols-6 gap-3">
+                        <div class="grid grid-cols-1 md:grid-cols-6 gap-3" data-show-if="aud-pedido=redesignar|virtual|presencial">
                             <div class="md:col-span-1">
                                 <label class="lbl" for="aud-data">Data da audiência</label>
                                 <input id="aud-data" class="inp date-input" placeholder="DD/MM/AAAA" autocomplete="off">
@@ -572,40 +575,20 @@
                         </div>
                     </div>
 
-                    <!-- Proposta de acordo -->
-                    <div data-types="proposta" class="hidden mt-5 space-y-3">
-                        <div class="grid grid-cols-2 md:grid-cols-6 gap-3">
-                            <div class="md:col-span-2">
-                                <label class="lbl" for="prop-total">Valor total proposto (R$)</label>
-                                <input id="prop-total" class="inp money-input" inputmode="decimal" placeholder="3.000,00" autocomplete="off">
-                            </div>
-                            <div class="md:col-span-2">
-                                <label class="lbl" for="prop-entrada">Entrada (R$) <span class="font-normal text-gray-400">opcional</span></label>
-                                <input id="prop-entrada" class="inp money-input" inputmode="decimal" autocomplete="off">
-                            </div>
-                            <div class="md:col-span-2">
-                                <label class="lbl" for="prop-entrada-data">Entrada até</label>
-                                <input id="prop-entrada-data" class="inp date-input" placeholder="DD/MM/AAAA" autocomplete="off">
-                            </div>
-                            <div class="md:col-span-2">
-                                <label class="lbl" for="prop-n">Nº de parcelas <span class="font-normal text-gray-400">(1 = à vista)</span></label>
-                                <input id="prop-n" class="inp" inputmode="numeric" value="1" autocomplete="off">
-                            </div>
-                            <div class="md:col-span-2">
-                                <label class="lbl" for="prop-venc">1º vencimento</label>
-                                <input id="prop-venc" class="inp date-input" placeholder="DD/MM/AAAA" autocomplete="off">
-                            </div>
-                            <div class="col-span-2 md:col-span-2">
-                                <label class="lbl" for="prop-forma">Como paga</label>
-                                <select id="prop-forma" class="inp">
-                                    <option value="mediante depósito judicial vinculado aos autos">depósito judicial no processo</option>
-                                    <option value="mediante transferência bancária/PIX diretamente à parte credora, em conta a ser por ela indicada">PIX/transferência direto ao credor</option>
-                                    <option value="mediante boleto bancário a ser emitido pela parte credora">boleto emitido pelo credor</option>
-                                </select>
+                    <!-- Acordo entre as partes: a outra parte e quem paga -->
+                    <div data-types="acordo" class="hidden mt-5 space-y-3">
+                        <div>
+                            <label class="lbl">Outra parte do acordo <span class="text-red-500">*</span> <span class="font-normal text-gray-400">- ela também assina o termo</span></label>
+                            <div id="ac-partes-list" class="space-y-2"></div>
+                            <button id="ac-add-parte" type="button" class="btn btn-soft btn-xs mt-2">+ Outra pessoa/empresa</button>
+                        </div>
+                        <div>
+                            <span class="lbl">Quem vai pagar?</span>
+                            <div class="seg">
+                                <label><input type="radio" name="ac-pagador" value="outra" checked><span>A outra parte paga ao solicitante</span></label>
+                                <label><input type="radio" name="ac-pagador" value="solicitante"><span>O solicitante paga à outra parte</span></label>
                             </div>
                         </div>
-                        <p id="prop-resumo" class="hint"></p>
-                        <label class="flex items-center gap-2 cursor-pointer text-sm font-medium text-gray-800"><input type="checkbox" id="prop-suspender" class="chk"> Pedir que a penhora fique suspensa até a resposta da outra parte</label>
                     </div>
 
                     <!-- Resposta à proposta -->
@@ -618,9 +601,113 @@
                         <div data-show-if="resp-tipo=aceita">
                             <label class="flex items-center gap-2 cursor-pointer text-sm font-medium text-gray-800"><input type="checkbox" id="resp-banco" class="chk"> Informar conta/PIX para receber os pagamentos</label>
                         </div>
-                        <div data-show-if="resp-tipo=contra" class="hidden">
-                            <label class="lbl" for="resp-contra">Contraproposta</label>
-                            <textarea id="resp-contra" class="inp" rows="2" placeholder="Ex.: aceita receber R$ 2.500,00 em 5 parcelas de R$ 500,00, a primeira em 10/01/2027"></textarea>
+                    </div>
+
+                    <!-- Condições do acordo (proposta, contraproposta e acordo já fechado) -->
+                    <div id="acordo-fields" class="hidden mt-5 space-y-3">
+                        <div id="prop-quem-wrap">
+                            <span class="lbl">Quem está propondo?</span>
+                            <div class="seg">
+                                <label><input type="radio" name="prop-quem" value="devedor" checked><span>Devedor (vai pagar)</span></label>
+                                <label><input type="radio" name="prop-quem" value="credor"><span>Credor (vai receber)</span></label>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-6 gap-3">
+                            <div class="md:col-span-2">
+                                <label class="lbl" for="prop-total">Valor total do acordo (R$)</label>
+                                <input id="prop-total" class="inp money-input" inputmode="decimal" placeholder="3.000,00" autocomplete="off">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="lbl" for="prop-n">Nº de parcelas <span class="font-normal text-gray-400">(1 = à vista)</span></label>
+                                <input id="prop-n" class="inp" inputmode="numeric" value="1" autocomplete="off">
+                            </div>
+                            <div class="col-span-2 md:col-span-2">
+                                <label class="lbl" for="prop-venc">1º vencimento</label>
+                                <input id="prop-venc" class="inp date-input" placeholder="DD/MM/AAAA" autocomplete="off">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="lbl" for="prop-entrada">Entrada (R$) <span class="font-normal text-gray-400">opcional</span></label>
+                                <input id="prop-entrada" class="inp money-input" inputmode="decimal" autocomplete="off">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="lbl" for="prop-entrada-tipo">A entrada é</label>
+                                <select id="prop-entrada-tipo" class="inp">
+                                    <option value="paga">paga pelo devedor</option>
+                                    <option value="bloqueado">valor já bloqueado/depositado no processo</option>
+                                </select>
+                            </div>
+                            <div class="col-span-2 md:col-span-2" data-show-if="prop-entrada-tipo=paga">
+                                <label class="lbl" for="prop-entrada-data">Entrada até</label>
+                                <input id="prop-entrada-data" class="inp date-input" placeholder="DD/MM/AAAA" autocomplete="off">
+                            </div>
+                            <div class="col-span-2 md:col-span-3">
+                                <label class="lbl" for="prop-forma">Como paga as parcelas</label>
+                                <select id="prop-forma" class="inp">
+                                    <option value="deposito">depósito judicial no processo</option>
+                                    <option value="pix">PIX/transferência direto ao credor</option>
+                                    <option value="boleto">boleto emitido pelo credor</option>
+                                </select>
+                            </div>
+                            <div class="col-span-2 md:col-span-3">
+                                <label class="lbl" for="prop-multa">Multa se atrasar ou não pagar</label>
+                                <select id="prop-multa" class="inp">
+                                    <option value="0">sem multa</option>
+                                    <option value="10">10% sobre o saldo devedor</option>
+                                    <option value="20">20% sobre o saldo devedor</option>
+                                    <option value="30">30% sobre o saldo devedor</option>
+                                    <option value="50">50% sobre o saldo devedor</option>
+                                </select>
+                            </div>
+                        </div>
+                        <p id="prop-resumo" class="hint"></p>
+                        <div class="space-y-2 text-sm font-medium text-gray-800">
+                            <div id="prop-banco-wrap"><label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="prop-banco" class="chk"> Informar a conta/PIX do credor para os pagamentos</label></div>
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="prop-antecipado" class="chk" checked> Atraso antecipa o vencimento das demais parcelas</label>
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="prop-quitacao" class="chk" checked> Cumprido o acordo, a dívida fica quitada</label>
+                            <div data-types="proposta" class="hidden"><label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="prop-suspender" class="chk"> Pedir que a penhora fique suspensa até a resposta da outra parte</label></div>
+                        </div>
+                        <div>
+                            <label class="lbl" for="prop-outras">Outras condições <span class="font-normal text-gray-400">- opcional, uma por linha (ex.: entregar o produto, retirar o nome do SERASA, liberar o veículo)</span></label>
+                            <textarea id="prop-outras" class="inp" rows="2" placeholder="Ex.: A parte ré retirará a negativação do nome da parte autora em até 5 dias úteis"></textarea>
+                        </div>
+                        <div data-types="acordo" class="hidden">
+                            <span class="lbl">O que pedem ao juiz?</span>
+                            <div class="seg">
+                                <label title="Acordo antes da sentença: homologa e encerra o processo; se descumprir, vira execução"><input type="radio" name="ac-fim" value="extinguir" checked><span>Homologar e encerrar o processo</span></label>
+                                <label title="Acordo na fase de execução: o processo fica suspenso até o pagamento final"><input type="radio" name="ac-fim" value="suspender"><span>Homologar e suspender a execução até quitar</span></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Parcelamento do art. 916 -->
+                    <div data-types="parcelamento916" class="hidden mt-5 space-y-4">
+                        <div>
+                            <h3 class="text-sm font-bold text-gray-700 mb-2">a) Valor da execução <span class="font-normal text-gray-400">(lance o valor cobrado; o cálculo vai anexo ao PDF)</span></h3>
+                            <div id="calc-mount-916" class="border border-indigo-100 bg-indigo-50/40 rounded-xl p-3 md:p-4"></div>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-gray-700 mb-2">b) Parcelamento</h3>
+                            <div class="grid grid-cols-2 md:grid-cols-6 gap-3">
+                                <div class="md:col-span-2">
+                                    <label class="lbl" for="p916-entrada">Entrada maior que 30%? (R$) <span class="font-normal text-gray-400">opcional</span></label>
+                                    <input id="p916-entrada" class="inp money-input" inputmode="decimal" placeholder="em branco = 30%" autocomplete="off">
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="lbl" for="p916-n">Parcelas do saldo <span class="font-normal text-gray-400">(máx. 6)</span></label>
+                                    <select id="p916-n" class="inp">
+                                        <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option selected>6</option>
+                                    </select>
+                                </div>
+                                <div class="col-span-2 md:col-span-2">
+                                    <label class="lbl" for="p916-venc">Vencimento da 1ª parcela</label>
+                                    <input id="p916-venc" class="inp date-input" placeholder="DD/MM/AAAA" autocomplete="off">
+                                </div>
+                            </div>
+                            <p id="p916-resumo" class="hint mt-2"></p>
+                            <div class="seg mt-2">
+                                <label><input type="radio" name="p916-dep" value="feito" checked><span>Já depositou a entrada (comprovante anexo)</span></label>
+                                <label><input type="radio" name="p916-dep" value="prazo"><span>Ainda vai depositar (pede 5 dias)</span></label>
+                            </div>
                         </div>
                     </div>
 
@@ -633,8 +720,17 @@
                                 <option value="credorObrigacao">CREDOR: a outra parte cumpriu a obrigação (conserto, entrega, exclusão do nome...)</option>
                                 <option value="devedorPagou">DEVEDOR: pagou a dívida inteira - pede extinção</option>
                                 <option value="devedorParcela">DEVEDOR: pagou parcela(s) do acordo - só junta comprovante</option>
+                                <option value="devedorAtraso">DEVEDOR: não conseguiu pagar a parcela no dia - pede nova data</option>
                                 <option value="devedorCumpriu">DEVEDOR: cumpriu a obrigação determinada</option>
                             </select>
+                        </div>
+                        <div data-show-if="quit-tipo=devedorParcela|devedorAtraso" class="hidden">
+                            <label class="lbl" for="quit-parcela">Qual parcela? <span class="font-normal text-gray-400">opcional</span></label>
+                            <input id="quit-parcela" class="inp md:w-1/3" placeholder="Ex.: 3 de 10" autocomplete="off">
+                        </div>
+                        <div data-show-if="quit-tipo=devedorAtraso" class="hidden">
+                            <label class="lbl" for="quit-nova-data">Consegue pagar até</label>
+                            <input id="quit-nova-data" class="inp date-input md:w-1/3" placeholder="DD/MM/AAAA" autocomplete="off">
                         </div>
                         <div data-show-if="quit-tipo=devedorPagou|devedorParcela" class="hidden">
                             <div class="grid grid-cols-2 md:grid-cols-6 gap-3">

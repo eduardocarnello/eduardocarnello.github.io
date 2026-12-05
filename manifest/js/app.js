@@ -567,14 +567,16 @@ document.addEventListener('DOMContentLoaded', () => {
         certidao: { title: 'PEDIDO DE CERTIDÃO', intro: (v) => `${v.vem} requerer a EXPEDIÇÃO DE CERTIDÃO, nos seguintes termos:`, hint: '', kw: 'objeto e pe protesto transito credito' },
         ausencia: { title: 'JUSTIFICATIVA DE AUSÊNCIA À AUDIÊNCIA', intro: (v) => `${v.vem} JUSTIFICAR SUA AUSÊNCIA À AUDIÊNCIA, nos seguintes termos:`, hint: 'Anexe o comprovante do motivo (atestado, declaração do empregador...) em "Documentos anexos".', kw: 'faltou falta nao compareceu atestado revelia custas extinto' },
         audiencia: {
-            title: () => ({ virtual: 'PARTICIPAÇÃO EM AUDIÊNCIA POR VIDEOCONFERÊNCIA', presencial: 'PARTICIPAÇÃO PRESENCIAL EM AUDIÊNCIA' }[radio('aud-pedido')] || 'REDESIGNAÇÃO DE AUDIÊNCIA'),
-            intro: (v) => `${v.apresenta} sua MANIFESTAÇÃO sobre a audiência designada, nos seguintes termos:`, hint: 'Para pedidos ANTES da audiência. Se a parte já faltou, use "Justificativa de Ausência".', kw: 'remarcar adiar virtual online video link teams presencial'
+            title: () => ({ virtual: 'PARTICIPAÇÃO EM AUDIÊNCIA POR VIDEOCONFERÊNCIA', presencial: 'PARTICIPAÇÃO PRESENCIAL EM AUDIÊNCIA', conciliacao: 'PEDIDO DE AUDIÊNCIA DE CONCILIAÇÃO' }[radio('aud-pedido')] || 'REDESIGNAÇÃO DE AUDIÊNCIA'),
+            intro: (v) => `${v.apresenta} sua MANIFESTAÇÃO${radio('aud-pedido') === 'conciliacao' ? '' : ' sobre a audiência designada'}, nos seguintes termos:`, hint: 'Para pedidos ANTES da audiência. Se a parte já faltou, use "Justificativa de Ausência".', kw: 'remarcar adiar virtual online video link teams presencial conciliacao tentar acordo marcar designar'
         },
-        proposta: { title: 'PROPOSTA DE ACORDO', intro: (v) => `${v.vem} apresentar PROPOSTA DE ACORDO, nos seguintes termos:`, hint: 'Preencha o valor total e as condições: o valor das parcelas é calculado sozinho.', kw: 'parcelar parcelamento pagar aos poucos negociar' },
+        acordo: { title: 'ACORDO', intro: () => 'As partes acima qualificadas vêm informar que celebraram ACORDO, nos seguintes termos:', hint: 'Para quando as duas partes estão no balcão (ou já combinaram) e querem homologar. As duas assinam o termo.', kw: 'composicao amigavel transacao homologar homologacao as duas partes combinaram entraram em acordo' },
+        parcelamento916: { title: 'PEDIDO DE PARCELAMENTO (ART. 916 DO CPC)', intro: (v) => `${v.vem} requerer o PARCELAMENTO DO DÉBITO, nos seguintes termos:`, hint: 'Direito do devedor na execução de título extrajudicial (cheque, nota promissória, contrato), no prazo dos embargos: 30% de entrada + até 6 parcelas com correção e juros de 1% ao mês. Em cumprimento de sentença a lei não prevê (art. 916, § 7º): prefira "Proposta de Acordo".', kw: 'parcelar 30% trinta por cento seis parcelas execucao titulo extrajudicial cheque nota promissoria devedor' },
+        proposta: { title: 'PROPOSTA DE ACORDO', intro: (v) => `${v.vem} apresentar PROPOSTA DE ACORDO, nos seguintes termos:`, hint: 'Proposta de um lado só, para a outra parte responder. Se as duas já combinaram, use "Acordo entre as Partes". O valor das parcelas é calculado sozinho.', kw: 'parcelar parcelamento pagar aos poucos negociar desconto' },
         respostaProposta: { title: 'MANIFESTAÇÃO SOBRE PROPOSTA DE ACORDO', intro: (v) => `${v.vem} manifestar-se sobre a PROPOSTA DE ACORDO apresentada nos autos, nos seguintes termos:`, hint: '', kw: 'aceita aceitar concorda recusa contraproposta' },
         quitacao: {
-            title: () => { const q = val('quit-tipo'); return /Obrigacao|Cumpriu/.test(q) ? 'INFORMAÇÃO DE CUMPRIMENTO DA OBRIGAÇÃO' : (q === 'devedorParcela' ? 'COMPROVAÇÃO DE PAGAMENTO' : 'INFORMAÇÃO DE PAGAMENTO E QUITAÇÃO'); },
-            intro: (v) => `${v.apresenta} sua MANIFESTAÇÃO, nos seguintes termos:`, hint: 'Devedor: anexe o comprovante em "Documentos anexos".', kw: 'pagou recebeu comprovante extincao quitou cumpriu parcela'
+            title: () => { const q = val('quit-tipo'); return /Obrigacao|Cumpriu/.test(q) ? 'INFORMAÇÃO DE CUMPRIMENTO DA OBRIGAÇÃO' : (q === 'devedorParcela' ? 'COMPROVAÇÃO DE PAGAMENTO' : (q === 'devedorAtraso' ? 'PEDIDO DE PRAZO PARA PAGAMENTO DE PARCELA' : 'INFORMAÇÃO DE PAGAMENTO E QUITAÇÃO')); },
+            intro: (v) => `${v.apresenta} sua MANIFESTAÇÃO, nos seguintes termos:`, hint: 'Devedor: anexe o comprovante em "Documentos anexos".', kw: 'pagou recebeu comprovante extincao quitou cumpriu parcela atrasou atraso nova data'
         },
         levantamento: { title: 'PEDIDO DE LEVANTAMENTO DE VALORES', intro: (v) => `${v.vem} requerer o LEVANTAMENTO DE VALORES, nos seguintes termos:`, hint: 'Confira os dados bancários com o cartão ou o aplicativo do banco da parte. A conta deve estar no nome dela.', kw: 'mle mandado levantar sacar receber deposito dinheiro conta alvara transferencia' },
         indicacaoBens: { title: 'INDICAÇÃO DE BENS À PENHORA', intro: (v) => `${v.vem} INDICAR BENS PASSÍVEIS DE PENHORA e requerer medidas para o prosseguimento da execução, nos seguintes termos:`, hint: 'Marque as medidas; para RENAJUD ou mandado pode indicar o bem específico.', kw: 'sisbajud renajud infojud serasajud protesto bloqueio teimosinha veiculo imovel' },
@@ -619,7 +621,8 @@ document.addEventListener('DOMContentLoaded', () => {
     $('desbloqueio-motivo').innerHTML = Object.entries(DESBLOQ).map(([k, [l]]) => `<option value="${k}">${l}</option>`).join('');
     $('desb-veiculo-motivo').innerHTML = Object.entries(DESBLOQ_VEIC).map(([k, [l]]) => `<option value="${k}">${l}</option>`).join('');
 
-    const isCalcType = (t) => t === 'descumprimento' || t === 'cumprimento';
+    const isExecType = (t) => t === 'descumprimento' || t === 'cumprimento';
+    const isCalcType = (t) => isExecType(t) || t === 'parcelamento916';
     const manifestType = () => $('manifestation-type').value;
 
     /** Concordância com o nº de solicitantes: v.f('requer') → 'requerem' quando há mais de um. */
@@ -631,7 +634,7 @@ document.addEventListener('DOMContentLoaded', () => {
         'do próprio sustento e de sua família': 'do próprio sustento e de suas famílias',
         ciente: 'cientes', 'propõe': 'propõem', concorda: 'concordam', apresenta: 'apresentam', recebeu: 'receberam', efetuou: 'efetuaram',
         cumpriu: 'cumpriram', pretende: 'pretendem', 'dá': 'dão', Ressalva: 'Ressalvam', Alega: 'Alegam', alega: 'alegam', entende: 'entendem',
-        'pôde': 'puderam', deve: 'devem', CONCORDA: 'CONCORDAM', 'NÃO CONCORDA': 'NÃO CONCORDAM', possuir: 'possuírem', dispor: 'disporem'
+        'pôde': 'puderam', Reconhece: 'Reconhecem', comprova: 'comprovam', deve: 'devem', CONCORDA: 'CONCORDAM', 'NÃO CONCORDA': 'NÃO CONCORDAM', possuir: 'possuírem', dispor: 'disporem'
     };
     const verbs = () => {
         const plural = getParties().length > 1;
@@ -761,7 +764,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 const des = val('aud-data') ? `designada para o dia **${val('aud-data')}**` : 'designada nos autos';
                 const motivo = val('aud-motivo').replace(/^em raz[aã]o d[eoa] /i, '').replace(/\.\s*$/, '') || '[motivo]';
                 const pedido = radio('aud-pedido');
-                if (pedido === 'virtual') {
+                if (pedido === 'conciliacao') add(`${v.f('Requer')} a designação de audiência de conciliação, pois ${v.f('possui')} interesse em resolver o litígio por meio de acordo.`);
+                else if (pedido === 'virtual') {
                     add(`${v.f('Requer')} autorização para participar por videoconferência da audiência ${des}, em razão de ${motivo}.`);
                     const ct = joinE([val('aud-tel') ? `o telefone/WhatsApp ${val('aud-tel')}` : '', val('aud-email') ? `o e-mail ${val('aud-email')}` : ''].filter(Boolean));
                     if (ct) add(`${v.f('Informa')}, para o envio do link de acesso, ${ct}.`);
@@ -771,9 +775,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 break;
             }
             case 'proposta': {
-                const desc = propostaTxt();
-                add(desc ? `Com o objetivo de encerrar o litígio, ${v.f('propõe')} o pagamento da quantia total de **${brl(money(val('prop-total')))}**, da seguinte forma: ${desc}, ${val('prop-forma')}.`
-                    : `Com o objetivo de encerrar o litígio, ${v.f('propõe')} o pagamento de [preencha o valor e as condições da proposta].`);
+                const d = acordoDados(), credor = radio('prop-quem') === 'credor';
+                const oque = credor ? 'receber a quantia total de' : 'o pagamento da quantia total de';
+                add(d ? `Com o objetivo de encerrar o litígio, ${v.f('propõe')} ${oque} **${brl(d.total)}**${credor ? ', para a quitação do débito' : ''}, da seguinte forma: ${d.desc}.`
+                    : `Com o objetivo de encerrar o litígio, ${v.f('propõe')} ${oque} [preencha o valor e as condições da proposta].`);
+                acordoClausulas(d).forEach(add);
                 add(`${v.f('Requer')} a intimação da parte contrária para que se manifeste sobre a proposta e, havendo concordância, a homologação do acordo, para que produza os efeitos legais.`);
                 if (chk('prop-suspender')) add(`${v.f('Requer')}, ainda, a suspensão dos atos de penhora até a manifestação da parte contrária.`);
                 break;
@@ -782,8 +788,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 const r = radio('resp-tipo');
                 if (r === 'recusa') add(`${v.f('Informa')} que **${v.f('NÃO CONCORDA')}** com a proposta de acordo apresentada pela parte contrária e ${v.f('requer')} o prosseguimento do feito.`);
                 else if (r === 'contra') {
+                    const d = acordoDados(), credor = radio('prop-quem') === 'credor';
                     add(`${v.f('Informa')} que não ${v.f('concorda')} com a proposta apresentada pela parte contrária, mas, com o objetivo de encerrar o litígio, ${v.f('apresenta')} a seguinte contraproposta:`);
-                    add(val('resp-contra') || '[descreva a contraproposta]');
+                    add(d ? `${credor ? 'Recebimento' : 'Pagamento'} da quantia total de **${brl(d.total)}**${credor ? ', para a quitação do débito' : ''}, da seguinte forma: ${d.desc}.` : '[preencha o valor e as condições da contraproposta]');
+                    acordoClausulas(d).forEach(add);
                     add(`${v.f('Requer')} a intimação da parte contrária para que se manifeste sobre a contraproposta.`);
                 } else {
                     add(`${v.f('Informa')} que **${v.f('CONCORDA')}** com a proposta de acordo apresentada pela parte contrária e ${v.f('requer')} a sua homologação, para que produza os efeitos legais.`);
@@ -791,14 +799,47 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 break;
             }
+            case 'acordo': {
+                const d = acordoDados();
+                const nomes = (arr, ph) => (arr.length ? joinE(arr.map(x => `**${x.name}**`)) : ph);
+                const sol = nomes(getParties(), '[nome do solicitante]'), outra = nomes(acordoOutras(), '[nome da outra parte]');
+                const [pagador, credor] = radio('ac-pagador') === 'solicitante' ? [sol, outra] : [outra, sol];
+                const plural = (radio('ac-pagador') === 'solicitante' ? getParties() : acordoOutras()).length > 1;
+                const cl = [d ? `${pagador} ${plural ? 'pagarão' : 'pagará'} a ${credor} a quantia total de **${brl(d.total)}**, da seguinte forma: ${d.desc}.`
+                    : `${pagador} ${plural ? 'pagarão' : 'pagará'} a ${credor} [preencha o valor e as condições do acordo].`, ...acordoClausulas(d)];
+                cl.forEach((c, i) => add(`${i + 1}. ${c}`));
+                add(radio('ac-fim') === 'suspender'
+                    ? 'As partes requerem a homologação do presente acordo, com a suspensão da execução até o seu integral cumprimento, nos termos do art. 922 do Código de Processo Civil.'
+                    : 'As partes requerem a homologação do presente acordo por sentença, para que produza seus efeitos legais, com a extinção do processo, nos termos do art. 487, III, "b", do Código de Processo Civil.');
+                break;
+            }
+            case 'parcelamento916': {
+                const d = dados916();
+                const venc = val('p916-venc') || '[data do vencimento]';
+                add(`${v.f('Reconhece')} o crédito da parte exequente, no valor atualizado de **${d ? brl(d.total) : '[valor do cálculo]'}**, conforme cálculo anexo, e ${v.f('requer')} o parcelamento do débito, nos termos do art. 916 do Código de Processo Civil.`);
+                const E1 = d ? brl(d.entrada) : '[valor da entrada]', S = d ? brl(d.saldo) : '[saldo]', P = d ? brl(d.parcela) : '[valor da parcela]', n = d ? d.n : parseInt(val('p916-n'), 10);
+                const pct = d && d.acima ? 'superior a 30% do valor em execução' : 'correspondente a 30% do valor em execução';
+                const saldo = n === 1 ? `que o saldo de ${S} seja pago em parcela única, com vencimento em ${venc}, acrescida de correção monetária e de juros de 1% ao mês`
+                    : `que o saldo de ${S} seja pago em ${n} parcelas mensais de ${P}, vencendo a primeira em ${venc} e as demais no mesmo dia dos meses seguintes, acrescidas de correção monetária e de juros de 1% ao mês`;
+                add(radio('p916-dep') === 'prazo'
+                    ? `Para tanto, ${v.f('requer')} o prazo de 5 dias para comprovar o depósito de ${E1}, ${pct}, e ${saldo}.`
+                    : `Para tanto, ${v.f('comprova')} o depósito de ${E1}, ${pct}, conforme comprovante anexo, e ${v.f('requer')} ${saldo}.`);
+                add(`${v.f('Requer')}, ainda, a intimação da parte exequente para manifestação e, deferido o parcelamento, a suspensão dos atos executivos, nos termos do art. 916, § 3º, do Código de Processo Civil.`);
+                break;
+            }
             case 'quitacao': {
                 const q = val('quit-tipo');
                 const ext = `${v.f('requer')} a extinção do processo, nos termos do art. 924, II, do Código de Processo Civil`;
                 const pago = `${money(val('quit-valor')) > 0 ? `, no importe de ${brl(money(val('quit-valor')))}` : ''}${val('quit-data') ? `, em ${val('quit-data')}` : ''}, ${val('quit-forma')}`;
+                const parc = val('quit-parcela') ? `da parcela ${val('quit-parcela').replace(/\s*de\s*/i, '/').replace(/\.$/, '')} do acordo` : 'de parcela do acordo';
                 if (q === 'credorRecebeu') add(`${v.f('Informa')} que ${v.f('recebeu')} integralmente o valor devido pela parte contrária, dando plena e geral quitação do débito, e ${ext}.`);
                 else if (q === 'credorObrigacao') add(`${v.f('Informa')} que a obrigação determinada nos autos foi integralmente cumprida pela parte contrária, nada mais havendo a reclamar, e ${ext}.`);
                 else if (q === 'devedorPagou') add(`${v.f('Informa')} que ${v.f('efetuou')} o pagamento integral do débito${pago}, conforme comprovante anexo, e ${ext}.`);
-                else if (q === 'devedorParcela') add(`${v.f('Informa')} que ${v.f('efetuou')} o pagamento de parcela do acordo${pago}, e ${v.f('requer')} a juntada do comprovante anexo.`);
+                else if (q === 'devedorParcela') add(`${v.f('Informa')} que ${v.f('efetuou')} o pagamento ${parc}${pago}, e ${v.f('requer')} a juntada do comprovante anexo.`);
+                else if (q === 'devedorAtraso') {
+                    add(`${v.f('Informa')} que, por dificuldades financeiras momentâneas, não ${v.f('pôde')} efetuar na data combinada o pagamento ${parc} e ${v.f('requer')} autorização para pagá-la até **${val('quit-nova-data') || '[nova data]'}**, sem a incidência da multa e do vencimento antecipado das demais parcelas.`);
+                    add(`${v.f('Requer')} a intimação da parte credora para que se manifeste sobre o pedido.`);
+                }
                 else add(`${v.f('Informa')} que ${v.f('cumpriu')} integralmente a obrigação determinada nos autos, conforme comprovante anexo, e ${ext}.`);
                 if ((q === 'devedorPagou' || q === 'devedorCumpriu') && chk('quit-restricoes')) add(`${v.f('Requer')}, ainda, o levantamento de eventuais penhoras, bloqueios e restrições realizados em seu nome em razão deste processo (SISBAJUD, RENAJUD, SERASAJUD e protesto).`);
                 break;
@@ -941,28 +982,83 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+    /** Outra parte do acordo (tipo "acordo"). */
+    const acordoOutras = () => $$('.ac-parte-row').map(r => ({ name: r.querySelector('.ac-parte-name').value.trim().toUpperCase(), cpf: r.querySelector('.ac-parte-cpf').value.trim() })).filter(x => x.name);
+    /** Quem recebe os pagamentos (titular padrão da conta): no acordo conjunto pode ser a outra parte. */
+    const bankOwner = () => (manifestType() === 'acordo' && radio('ac-pagador') === 'solicitante' ? acordoOutras()[0] : getParties()[0]) || {};
     const bankTxt = () => {
-        const first = getParties()[0] || {};
+        const first = bankOwner();
         const titular = (val('bank-titular') || first.name || '').toUpperCase();
         const cpf = val('bank-cpf') || first.cpf || '';
-        const pix = manifestType() === 'respostaProposta' ? val('bank-pix') : '';
+        const pix = manifestType() !== 'levantamento' ? val('bank-pix') : '';
         if (!val('bank-nome') && !val('bank-agencia') && !val('bank-conta') && !pix) return '[preencha os dados bancários]';
         return [titular ? `titular **${titular}**` : '', cpf ? `CPF/CNPJ nº ${cpf}` : '', val('bank-nome') ? `banco ${val('bank-nome')}` : '',
             val('bank-agencia') ? `agência nº ${val('bank-agencia')}` : '', val('bank-conta') ? `${val('bank-tipo')} nº ${val('bank-conta')}` : '', pix ? `chave PIX ${pix}` : ''].filter(Boolean).join(', ');
     };
-    /** Condições da proposta de acordo (null se ainda não há valor). */
-    const propostaTxt = () => {
+
+    // ---------- condições de acordo (proposta, contraproposta e acordo conjunto) ----------
+    /** Os campos de acordo aparecem na proposta, no acordo conjunto e na contraproposta. */
+    const acordoAtivo = (t = manifestType()) => t === 'proposta' || t === 'acordo' || (t === 'respostaProposta' && radio('resp-tipo') === 'contra');
+    /** A conta do credor só faz sentido quando o pagamento é direto (PIX) e quem preenche é o credor ou as duas partes. */
+    const podeInformarConta = (t = manifestType()) => acordoAtivo(t) && val('prop-forma') === 'pix' && (t === 'acordo' || radio('prop-quem') === 'credor');
+    const contaInformada = () => podeInformarConta() && chk('prop-banco');
+    /** Valores e forma de pagamento do acordo: { total, n, desc, parcelado, bloq, integral, warn } ou null se não há valor. */
+    const acordoDados = () => {
         const total = money(val('prop-total')), entrada = money(val('prop-entrada'));
         if (!(total > 0)) return null;
         const n = Math.max(1, Math.min(120, parseInt(val('prop-n'), 10) || 1));
+        const bloq = val('prop-entrada-tipo') === 'bloqueado' && entrada > 0;
+        if (bloq && entrada >= total) return { total, n: 1, bloq: true, integral: true, parcelado: false, desc: 'mediante o levantamento, em favor da parte credora, de igual quantia já bloqueada/depositada nestes autos' };
         const venc = val('prop-venc') || '[data do vencimento]';
+        const forma = { deposito: 'mediante depósito judicial vinculado aos autos', boleto: 'mediante boleto bancário a ser emitido pela parte credora',
+            pix: contaInformada() ? 'mediante transferência bancária/PIX para a conta da parte credora adiante indicada' : 'mediante transferência bancária/PIX diretamente à parte credora, em conta a ser por ela indicada' }[val('prop-forma')];
         const ent = entrada > 0 && entrada < total;
         const base = ent ? E.round2(total - entrada) : total;
-        const prefix = ent ? `entrada de ${brl(entrada)}${val('prop-entrada-data') ? `, até ${val('prop-entrada-data')}` : ''}, e o saldo de ${brl(base)} ` : '';
-        if (n === 1) return `${prefix}em parcela única, com vencimento em ${venc}`;
-        const p = Math.floor(base / n * 100 + 1e-6) / 100;
-        const last = E.round2(base - p * (n - 1));
-        return `${prefix}em ${n} parcelas mensais e sucessivas de ${brl(p)}${Math.abs(last - p) > 0.004 ? `, sendo a última de ${brl(last)}` : ''}, com vencimento da primeira em ${venc} e das demais no mesmo dia dos meses seguintes`;
+        const dataEnt = val('prop-entrada-data');
+        const prefix = !ent ? '' : (bloq ? `levantamento, em favor da parte credora, do valor de ${brl(entrada)}, já bloqueado/depositado nestes autos, e o saldo de ${brl(base)} `
+            : `entrada de ${brl(entrada)}${dataEnt ? `, até ${dataEnt}` : ''}, e o saldo de ${brl(base)} `);
+        let parc;
+        if (n === 1) parc = `em parcela única, com vencimento em ${venc}`;
+        else {
+            const p = Math.floor(base / n * 100 + 1e-6) / 100;
+            const last = E.round2(base - p * (n - 1));
+            parc = `em ${n} parcelas mensais e sucessivas de ${brl(p)}${Math.abs(last - p) > 0.004 ? `, sendo a última de ${brl(last)}` : ''}, com vencimento da primeira em ${venc} e das demais no mesmo dia dos meses seguintes`;
+        }
+        const dv = E.parseDate(val('prop-venc')), de = ent && !bloq ? E.parseDate(dataEnt) : null;
+        const warn = [];
+        if (dv && dv < E.today()) warn.push('o 1º vencimento já passou');
+        if (de && de < E.today()) warn.push('a data da entrada já passou');
+        if (de && dv && de > dv) warn.push('a entrada vence depois da 1ª parcela');
+        if (entrada >= total && !bloq) warn.push('a entrada é igual ou maior que o total (foi ignorada)');
+        return { total, n, bloq: bloq && ent, integral: false, parcelado: n > 1 || ent, desc: `${prefix}${parc}, ${forma}`, warn };
+    };
+    /** Cláusulas acessórias: conta, sobra do bloqueio, multa/vencimento antecipado, outras condições e quitação. */
+    const acordoClausulas = (d) => {
+        const out = [];
+        if (contaInformada() && !(d && d.integral)) out.push(`Os pagamentos deverão ser realizados na seguinte conta: ${bankTxt()}.`);
+        if (d && d.bloq) out.push('Eventual valor bloqueado que exceda o montante acima será liberado em favor da parte devedora.');
+        if (!(d && d.integral)) {
+            const pct = parseFloat(val('prop-multa')) || 0, ant = chk('prop-antecipado') && !!d && d.parcelado;
+            const quando = d && d.parcelado ? 'O atraso ou a falta de pagamento de qualquer parcela' : 'O atraso ou a falta de pagamento';
+            if (pct > 0) out.push(`${quando} implicará multa de ${pct}% sobre o saldo devedor${ant ? ' e o vencimento antecipado das parcelas restantes' : ''}.`);
+            else if (ant) out.push(`${quando} implicará o vencimento antecipado das parcelas restantes.`);
+        }
+        val('prop-outras').split('\n').map(l => l.trim()).filter(Boolean).forEach(l => out.push(/[.;!?]$/.test(l) ? l : l + '.'));
+        if (chk('prop-quitacao')) out.push('Cumprido integralmente o acordo, o débito será considerado quitado, nada mais havendo a reclamar quanto ao objeto deste processo.');
+        return out;
+    };
+
+    /** Parcelamento do art. 916 do CPC a partir do cálculo: entrada mínima de 30% e saldo em até 6 parcelas. */
+    const dados916 = () => {
+        if (!lastCalc || lastCalc.type !== 'condemnation' || !(lastCalc.grandTotal > 0)) return null;
+        const total = lastCalc.grandTotal;
+        const min = Math.ceil(total * 30 - 1e-6) / 100;
+        const custom = money(val('p916-entrada'));
+        const acima = custom > min && custom < total;
+        const entrada = acima ? custom : min;
+        const n = Math.max(1, Math.min(6, parseInt(val('p916-n'), 10) || 6));
+        const saldo = E.round2(total - entrada);
+        return { total, min, entrada, acima, n, saldo, parcela: E.round2(saldo / n), abaixo: custom > 0 && custom < min };
     };
 
     const enderecoTxt = () => {
@@ -1002,6 +1098,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const currentTokens = () => {
         if (!lastCalc) return {};
         if (lastCalc.type === 'agreement') return { total: brl(lastCalc.grandTotal) };
+        if (manifestType() === 'parcelamento916') { const d = dados916(); return d ? { total: brl(d.total), entrada: brl(d.entrada), saldo: brl(d.saldo), parcela: brl(d.parcela) } : {}; }
         return { total: brl(lastCalc.grandTotal), subtotal: brl(lastCalc.values.subtotal), with523: brl(lastCalc.values.withFine523) };
     };
     /**
@@ -1090,6 +1187,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('manifest-app').addEventListener('change', (e) => { if (e.target.closest(AUTO_SEL)) { syncCond(); scheduleAutoText(); } });
 
     const onCalcChanged = () => {
+        sync916Hint();
         if (currentTab === 'manifest' && isCalcType(manifestType())) refreshAutoText();
     };
 
@@ -1099,17 +1197,29 @@ document.addEventListener('DOMContentLoaded', () => {
         const t = manifestType();
         if (t === 'descumprimento') mountCalcPanel($('calc-mount-manifest'), 'agreement');
         else if (t === 'cumprimento') mountCalcPanel($('calc-mount-manifest'), 'condemnation');
+        else if (t === 'parcelamento916') mountCalcPanel($('calc-mount-916'), 'condemnation');
     };
     /** Campos condicionais: data-show-if="campo=valor|valor" (campo = id de select/checkbox ['on'/'off'] ou name de rádio). */
     const fieldVal = (key) => { const el = $(key); return el ? (el.type === 'checkbox' ? (el.checked ? 'on' : 'off') : el.value) : radio(key); };
     const syncCond = () => {
         $$('[data-show-if]').forEach(el => { const [k, vals] = el.dataset.showIf.split('='); el.classList.toggle('hidden', !vals.split('|').includes(fieldVal(k))); });
         const t = manifestType();
-        const bank = (t === 'levantamento' && radio('lev-forma') === 'conta') || (t === 'respostaProposta' && radio('resp-tipo') === 'aceita' && chk('resp-banco'));
+        const ativo = acordoAtivo(t);
+        $('acordo-fields').classList.toggle('hidden', !ativo);
+        $('prop-quem-wrap').classList.toggle('hidden', t === 'acordo');
+        $('prop-banco-wrap').classList.toggle('hidden', !podeInformarConta(t));
+        const bank = (t === 'levantamento' && radio('lev-forma') === 'conta') || (t === 'respostaProposta' && radio('resp-tipo') === 'aceita' && chk('resp-banco')) || contaInformada();
         $('bank-block').classList.toggle('hidden', !bank);
-        $('bank-pix-wrap').classList.toggle('hidden', t !== 'respostaProposta');
-        const prop = t === 'proposta' ? propostaTxt() : null;
-        $('prop-resumo').textContent = prop ? `Proposta: ${prop.replace(/\u00a0/g, ' ')}.` : '';
+        $('bank-pix-wrap').classList.toggle('hidden', t === 'levantamento');
+        const d = ativo ? acordoDados() : null;
+        $('prop-resumo').textContent = d ? `Resumo: ${d.desc.replace(/ /g, ' ')}.${d.warn && d.warn.length ? ` ⚠ Confira: ${d.warn.join('; ')}.` : ''}` : '';
+        $('prop-resumo').classList.toggle('text-amber-700', !!(d && d.warn && d.warn.length));
+        sync916Hint();
+    };
+    const sync916Hint = () => {
+        const d = manifestType() === 'parcelamento916' ? dados916() : null;
+        $('p916-resumo').textContent = !d ? 'Preencha o valor da execução acima para calcular a entrada e as parcelas.'
+            : `Entrada ${d.acima ? '' : 'mínima (30%) '}de ${brl(d.entrada)} · saldo de ${brl(d.saldo)} em ${d.n} × ${brl(d.parcela)} (mais correção e juros de 1% ao mês).${d.abaixo ? ` ⚠ A entrada informada é menor que 30% (${brl(d.min)}): foi usado o mínimo.` : ''}`.replace(/ /g, ' ');
     };
     const hasProvas = (t) => t === 'opcao6' || t === 'opcao9' || t === 'contestacao';
     const updateManifestView = () => {
@@ -1118,14 +1228,18 @@ document.addEventListener('DOMContentLoaded', () => {
         $$('[data-types]').forEach(el => el.classList.toggle('hidden', !el.dataset.types.split(' ').includes(t)));
         syncCond();
         $('contato-de').textContent = t === 'opcao4' ? '(da parte contrária)' : '';
-        if (['juntada', 'ausencia', 'quitacao', 'desbloqueioPenhora', 'impugnacao'].includes(t)) $('document-details').open = true;
+        if (['juntada', 'ausencia', 'quitacao', 'desbloqueioPenhora', 'impugnacao', 'parcelamento916'].includes(t)) $('document-details').open = true;
         show('address-section', t === 'opcao3' || t === 'opcao4');
         $('name-address-field').style.display = t === 'opcao4' ? '' : 'none';
         show('emenda-section', t === 'opcao2');
         show('prazo-section', t === 'prazo');
-        show('execucao-section', isCalcType(t));
+        show('execucao-section', isExecType(t));
         show('fase-wrap', t === 'descumprimento');
-        show('medidas-section', t === 'indicacaoBens' || isCalcType(t));
+        show('medidas-section', t === 'indicacaoBens' || isExecType(t));
+        // art. 916: execução de título extrajudicial, sem a multa do art. 523
+        const is916 = t === 'parcelamento916';
+        if (is916 && $('fine-523').checked) $('fine-523').checked = false;
+        $('fine-523').closest('label').style.display = is916 ? 'none' : '';
         show('extra-content-container', hasProvas(t));
         show('witness-details', hasProvas(t));
         if (t === 'opcao6' || t === 'opcao9') $('witness-details').open = true;
@@ -1222,6 +1336,25 @@ document.addEventListener('DOMContentLoaded', () => {
             $('rua').value = d.logradouro || ''; $('bairro').value = d.bairro || ''; $('cidade').value = d.localidade || ''; $('estado').value = d.uf || '';
             $('numero').focus(); scheduleAutoText();
         });
+    });
+
+    // ---------- acordo conjunto: outra parte ----------
+    const addAcordoParte = () => {
+        const row = document.createElement('div');
+        row.className = 'ac-parte-row flex gap-2';
+        row.innerHTML = `
+            <input class="ac-parte-name inp flex-[2] uppercase" placeholder="Nome completo / razão social" autocomplete="off">
+            <input class="ac-parte-cpf inp flex-1 cpf-input" placeholder="CPF/CNPJ (opcional)" inputmode="numeric" autocomplete="off">
+            <button type="button" class="ac-parte-remove btn btn-ghost btn-xs text-red-600" title="Remover">✕</button>`;
+        $('ac-partes-list').appendChild(row);
+        return row;
+    };
+    $('ac-add-parte').addEventListener('click', () => { addAcordoParte().querySelector('.ac-parte-name').focus(); scheduleAutoText(); });
+    $('ac-partes-list').addEventListener('click', (e) => {
+        if (!e.target.closest('.ac-parte-remove')) return;
+        if ($$('.ac-parte-row').length > 1) e.target.closest('.ac-parte-row').remove();
+        else $$('input', e.target.closest('.ac-parte-row')).forEach(i => { i.value = ''; });
+        scheduleAutoText();
     });
 
     // ---------- emenda: incluir parte ----------
@@ -1377,9 +1510,12 @@ document.addEventListener('DOMContentLoaded', () => {
             && (document.querySelector('input[name="polo-type"]:checked') || {}).value === 'Ativo') {
             signatures = [...signatures, ...$$('#emenda-parte-list .ep-name').map(i => i.value.trim().toUpperCase()).filter(Boolean)];
         }
+        if (t === 'acordo') signatures = [...signatures, ...acordoOutras().map(x => x.name)];
         return {
             header: CONFIG.juizo,
-            meta: [`**Processo nº: ${processNumber()}**`, `**${parties.length > 1 ? 'Solicitantes' : 'Solicitante'}: ${names}**`],
+            meta: [`**Processo nº: ${processNumber()}**`, t === 'acordo'
+                ? `**Partes: ${[...parties, ...acordoOutras()].map(x => x.cpf ? `${x.name} (CPF/CNPJ ${x.cpf})` : x.name).join('; ')}**`
+                : `**${parties.length > 1 ? 'Solicitantes' : 'Solicitante'}: ${names}**`],
             title: `TERMO - ${(titleEl.value.trim() || typeTitle(t)).toUpperCase()}`,
             body: body.join('\n'),
             closing: 'Nestes termos, pede deferimento.',
@@ -1417,7 +1553,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const newPdf = () => new window.jspdf.jsPDF('p', 'mm', 'a4');
     const fileDigits = () => processNumber().replace(/\D/g, '') || 'sem-numero';
-    const calcMeta = () => ({ processNumber: processNumber(), parties: getParties().length ? `${getParties().length > 1 ? 'Exequentes' : 'Exequente'}: ${getParties().map(p => p.name).join('; ')}` : '' });
+    const calcMeta = () => ({ processNumber: processNumber(), parties: getParties().length ? `${manifestType() === 'parcelamento916' && currentTab === 'manifest' ? 'Executado(a)' : (getParties().length > 1 ? 'Exequentes' : 'Exequente')}: ${getParties().map(p => p.name).join('; ')}` : '' });
 
     /** kind: 'full' | 'petition' | 'calc' */
     const buildManifestPdf = (kind) => {
@@ -1493,6 +1629,7 @@ document.addEventListener('DOMContentLoaded', () => {
         $$('#manifest-app input[type="text"], #manifest-app input:not([type]), #manifest-app input[type="email"], #manifest-app textarea, #calc-panel input:not([type]), #calc-panel input[type="text"], #calc-panel input[type="number"]').forEach(i => { i.value = i.defaultValue || ''; });
         procInputs.forEach(i => { i.value = ''; });
         $('parties-list').innerHTML = ''; addParty();
+        $('ac-partes-list').innerHTML = ''; addAcordoParte();
         $('emenda-parte-list').innerHTML = ''; $('witness-list').innerHTML = ''; $('document-list').innerHTML = ''; updateDocCount();
         $('calc-rows').innerHTML = ''; addCalcRow();
         $('groups-list').innerHTML = ''; $('extras-list').innerHTML = '';
@@ -1546,6 +1683,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const savedMethod = store.get('method', 'saldo');
     const methodRadio = document.querySelector(`input[name="ag-method"][value="${savedMethod}"]`);
     if (methodRadio) methodRadio.checked = true;
+    addAcordoParte();
+    // multa padrão do acordo = a mesma lembrada pela calculadora de descumprimento
+    { const o = [...$('prop-multa').options].find(x => x.value === String(store.get('penalty', 20))) || $('prop-multa').options[2]; o.defaultSelected = true; $('prop-multa').value = o.value; }
+    // link direto para um pedido: /manifest/#parcelamento916, /manifest/#acordo ...
+    const hashType = decodeURIComponent(location.hash.slice(1));
+    if (TYPES[hashType]) { $('manifestation-type').value = hashType; prevType = hashType; }
     if (location.hash === '#calculadora') setTab('calc', { fromHash: true });
     else setTab('manifest', { fromHash: true });
     updateManifestView();
