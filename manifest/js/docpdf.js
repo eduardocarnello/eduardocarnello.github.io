@@ -69,7 +69,10 @@
     /** Remove a marcação (para copiar o texto puro). */
     const stripMarkup = (text) => text.split('\n').map(line => parseRuns(line.replace(/^#\s+/, '')).map(r => r.text).join('')).join('\n');
 
-    const width = (pdf, text, style) => { pdf.setFont(FONT, style); return pdf.getStringUnitWidth(text) * SIZE / pdf.internal.scaleFactor; };
+    // doKerning: false — o PDF é desenhado sem kerning; medir com kerning encurta palavras em maiúsculas (AV, LV, TA...)
+    // em ~1 mm e a palavra seguinte encosta ("SILVA(CPF", "LEVANTAMENTODE"). O espaço não separável ("R$ 1,00") é medido
+    // como espaço comum: a métrica do jsPDF dá o dobro da largura real e sobrava um vão depois do valor.
+    const width = (pdf, text, style) => { pdf.setFont(FONT, style); return pdf.getStringUnitWidth(text.replace(/\u00a0/g, ' '), { doKerning: false }) * SIZE / pdf.internal.scaleFactor; };
 
     /** Palavras = sequências sem espaço comum (o espaço não separável, usado em "R$ 1,00", mantém junto). */
     function toWords(pdf, runs) {

@@ -84,6 +84,15 @@
                     <div>
                         <label class="lbl" for="process-number">Nº do processo <span class="text-red-500">*</span></label>
                         <input id="process-number" class="inp cnj-input" inputmode="numeric" placeholder="Só os números" maxlength="25" autocomplete="off">
+                        <label class="lbl mt-3" for="party-role">Quem pede é <span class="font-normal text-gray-400">(opcional)</span></label>
+                        <select id="party-role" class="inp">
+                            <option value="">não informar</option>
+                            <option value="parte autora">parte autora</option>
+                            <option value="parte ré">parte ré</option>
+                            <option value="parte exequente">parte exequente (credora)</option>
+                            <option value="parte executada">parte executada (devedora)</option>
+                            <option value="terceiro interessado">terceiro interessado</option>
+                        </select>
                     </div>
                     <div class="md:col-span-2">
                         <label class="lbl">Solicitante(s) <span class="text-red-500">*</span> <span class="font-normal text-gray-400">- nome e, se quiser, CPF/CNPJ</span></label>
@@ -95,23 +104,44 @@
 
             <section class="card">
                 <h2 class="card-title"><span class="step">2</span> O que a parte pede?</h2>
+                <div class="mb-2">
+                    <input id="type-search" class="inp" autocomplete="off" placeholder="🔎 Buscar pedido: digite uma palavra (ex.: endereço, audiência, penhora, levantar, acordo...)">
+                    <div id="type-search-results" class="hidden mt-2"></div>
+                </div>
                 <select id="manifestation-type" class="inp text-base">
-                    <optgroup label="Execução e cálculos">
-                        <option value="descumprimento">Descumprimento de Acordo (com cálculo)</option>
-                        <option value="cumprimento">Cumprimento de Sentença (com cálculo)</option>
-                        <option value="indicacaoBens">Indicação de Bens / Pedidos de Penhora</option>
-                        <option value="desbloqueioPenhora">Levantamento/Desbloqueio de Penhora</option>
-                    </optgroup>
                     <optgroup label="Andamento do processo">
                         <option value="opcao1" selected>Manifestação (Genérica)</option>
-                        <option value="opcao2">Emenda à Inicial</option>
-                        <option value="opcao3">Atualização do Próprio Endereço</option>
+                        <option value="juntada">Juntada de Documentos</option>
+                        <option value="opcao3">Atualização do Próprio Endereço / Telefone / E-mail</option>
                         <option value="opcao4">Indicação do Endereço da Parte Contrária</option>
+                        <option value="pesquisaEndereco">Pesquisa de Endereço da Parte Contrária (sistemas)</option>
                         <option value="prazo">Pedido de Prazo/Sobrestamento</option>
+                        <option value="opcao2">Emenda à Inicial</option>
                         <option value="nomeacaoDefensoria">Pedido de Nomeação de Advogado pela Defensoria</option>
-                        <option value="desistencia">Desistência da Ação</option>
+                        <option value="desistencia">Desistência / Extinção do Processo</option>
+                        <option value="desarquivamento">Desarquivamento</option>
+                        <option value="certidao">Pedido de Certidão</option>
                     </optgroup>
-                    <optgroup label="Contestação e provas">
+                    <optgroup label="Audiência">
+                        <option value="ausencia">Justificativa de Ausência à Audiência</option>
+                        <option value="audiencia">Redesignação / Audiência por Vídeo ou Presencial</option>
+                    </optgroup>
+                    <optgroup label="Acordo, pagamento e levantamento">
+                        <option value="proposta">Proposta de Acordo / Parcelamento</option>
+                        <option value="respostaProposta">Resposta à Proposta de Acordo</option>
+                        <option value="quitacao">Informação de Pagamento / Quitação</option>
+                        <option value="levantamento">Levantamento de Valores (MLE) - dados bancários</option>
+                        <option value="descumprimento">Descumprimento de Acordo (com cálculo)</option>
+                    </optgroup>
+                    <optgroup label="Execução">
+                        <option value="cumprimento">Cumprimento de Sentença (com cálculo)</option>
+                        <option value="descumprimentoObrigacao">Descumprimento de Liminar / Obrigação de Fazer</option>
+                        <option value="indicacaoBens">Indicação de Bens / Pedidos de Penhora</option>
+                        <option value="desbloqueioPenhora">Desbloqueio de Valores / Retirada de Restrição</option>
+                        <option value="impugnacao">Impugnação à Execução / Embargos (Reduzida a Termo)</option>
+                    </optgroup>
+                    <optgroup label="Defesa, contestação e provas">
+                        <option value="contestacao">Contestação (Reduzida a Termo)</option>
                         <option value="opcao8">Manifestação sobre a Contestação (Genérica - SEM Provas)</option>
                         <option value="opcao9">Manifestação sobre a Contestação (Genérica - COM Provas)</option>
                         <option value="opcao5">Manifestação sobre a Contestação (Reduzida a Termo)</option>
@@ -156,6 +186,23 @@
                             <input id="estado" class="inp auto-field" maxlength="2">
                         </div>
                     </div>
+                    <div class="grid grid-cols-1 md:grid-cols-6 gap-3">
+                        <div class="md:col-span-2">
+                            <label class="lbl" for="contato-tel">Telefone/WhatsApp <span id="contato-de" class="font-normal text-gray-400"></span></label>
+                            <input id="contato-tel" class="inp auto-field phone-input" inputmode="tel" placeholder="(14) 99999-9999" autocomplete="off">
+                        </div>
+                        <div class="md:col-span-4">
+                            <label class="lbl" for="contato-email">E-mail</label>
+                            <input id="contato-email" class="inp auto-field" inputmode="email" autocomplete="off">
+                        </div>
+                    </div>
+                    <div data-types="opcao3" class="hidden">
+                        <label class="flex items-center gap-2 cursor-pointer text-sm font-medium text-gray-800"><input type="checkbox" id="contato-whats" class="chk auto-field"> A parte aceita receber intimações por WhatsApp/e-mail nesses contatos</label>
+                        <p class="hint mt-1">Só mudou o telefone ou o e-mail? Deixe o endereço em branco.</p>
+                    </div>
+                    <div data-types="opcao4" class="hidden">
+                        <label class="flex items-center gap-2 cursor-pointer text-sm font-medium text-gray-800"><input type="checkbox" id="end-oficial" class="chk auto-field"> Pedir cumprimento por oficial de justiça (mandado)</label>
+                    </div>
                 </div>
 
                 <!-- Emenda -->
@@ -196,6 +243,9 @@
                             <option value="para realização de diligências visando localizar o endereço da parte contrária">diligências para localizar endereço</option>
                             <option value="para realização de diligências visando localizar bens passíveis de penhora">diligências para indicar bens</option>
                             <option value="para juntada de documentos">juntada de documentos</option>
+                            <option value="para o cumprimento da determinação judicial">cumprir determinação judicial</option>
+                            <option value="para constituir advogado">constituir advogado</option>
+                            <option value="para aguardar o cumprimento do acordo celebrado entre as partes">aguardar cumprimento do acordo</option>
                             <option value="outro">Outro (escrever)</option>
                         </select>
                     </div>
@@ -278,6 +328,17 @@
                             </div>
                             <input type="text" class="individualizar-input inp inp-sm auto-field hidden mt-1" placeholder="Ex.: TV 50 polegadas, geladeira...">
                         </div>
+                        <label class="flex items-center gap-2 cursor-pointer text-sm font-medium"><input type="checkbox" id="bens-infojud" class="chk auto-field"> INFOJUD - pesquisa de bens nas declarações de renda</label>
+                        <label class="flex items-center gap-2 cursor-pointer text-sm font-medium"><input type="checkbox" id="bens-serasajud" class="chk auto-field"> SERASAJUD - negativação do nome do devedor</label>
+                        <label class="flex items-center gap-2 cursor-pointer text-sm font-medium"><input type="checkbox" id="bens-protesto" class="chk auto-field"> Certidão para protesto da dívida</label>
+                        <div>
+                            <label class="flex items-center gap-2 cursor-pointer text-sm font-medium"><input type="checkbox" id="bens-imovel" class="chk auto-field"> Penhora de imóvel</label>
+                            <div data-show-if="bens-imovel=on" class="hidden"><input id="bens-imovel-text" class="inp inp-sm auto-field mt-1" placeholder="Ex.: matrícula nº 12.345 do 1º CRI de Marília (anexar a matrícula)"></div>
+                        </div>
+                        <div>
+                            <label class="flex items-center gap-2 cursor-pointer text-sm font-medium"><input type="checkbox" id="bens-rosto" class="chk auto-field"> Penhora no rosto dos autos (crédito do devedor em outro processo)</label>
+                            <div data-show-if="bens-rosto=on" class="hidden"><input id="bens-rosto-text" class="inp inp-sm auto-field mt-1" placeholder="Nº do outro processo e vara"></div>
+                        </div>
                         <div>
                             <label class="flex items-center gap-2 cursor-pointer text-sm font-medium"><input type="checkbox" id="bens-outros-check" class="chk auto-field"> Outro pedido</label>
                             <textarea id="bens-outros-text" class="hidden inp auto-field mt-1" rows="2" placeholder="Ex.: a penhora no rosto dos autos do processo nº ..."></textarea>
@@ -285,19 +346,452 @@
                     </div>
                 </div>
 
-                <!-- Desbloqueio -->
-                <div id="desbloqueio-section" class="hidden mt-5 grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div>
-                        <label class="lbl" for="desbloqueio-motivo">Origem do valor bloqueado</label>
-                        <select id="desbloqueio-motivo" class="inp auto-field">
-                            <option value="salário">Salário</option>
-                            <option value="benefício previdenciário/aposentadoria">Aposentadoria/benefício do INSS</option>
-                            <option value="benefício social">Benefício social (Bolsa Família etc.)</option>
-                            <option value="valores depositados em caderneta de poupança, até o limite de 40 salários-mínimos">Poupança (até 40 salários-mínimos)</option>
-                            <option value="outro">Outro (escrever)</option>
+                <!-- Seções dos demais tipos: aparecem conforme data-types; campos internos conforme data-show-if -->
+                <div class="auto-zone">
+
+                    <!-- Desbloqueio / retirada de restrição -->
+                    <div data-types="desbloqueioPenhora" class="hidden mt-5 space-y-3">
+                        <div class="seg">
+                            <label><input type="radio" name="desb-objeto" value="valores" checked><span>Dinheiro bloqueado em conta (SISBAJUD)</span></label>
+                            <label><input type="radio" name="desb-objeto" value="veiculo"><span>Veículo com restrição (RENAJUD)</span></label>
+                        </div>
+                        <div data-show-if="desb-objeto=valores" class="space-y-3">
+                            <div class="grid grid-cols-1 md:grid-cols-6 gap-3">
+                                <div class="md:col-span-3">
+                                    <label class="lbl" for="desbloqueio-motivo">Por que o valor não pode ficar bloqueado?</label>
+                                    <select id="desbloqueio-motivo" class="inp"></select>
+                                </div>
+                                <div class="md:col-span-1">
+                                    <label class="lbl" for="desb-valor">Valor bloqueado</label>
+                                    <input id="desb-valor" class="inp money-input" inputmode="decimal" placeholder="opcional">
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="lbl" for="desb-banco">Banco</label>
+                                    <input id="desb-banco" class="inp" list="bank-list" placeholder="opcional" autocomplete="off">
+                                </div>
+                            </div>
+                            <div data-show-if="desbloqueio-motivo=outro" class="hidden">
+                                <textarea id="desbloqueio-motivo-outro" class="inp" rows="2" placeholder="Especifique a origem do valor (ex.: indenização de seguro de vida)..."></textarea>
+                            </div>
+                            <label class="flex items-center gap-2 cursor-pointer text-sm font-medium text-gray-800"><input type="checkbox" id="desb-urgencia" class="chk" checked> Pedir urgência na análise</label>
+                        </div>
+                        <div data-show-if="desb-objeto=veiculo" class="hidden">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="lbl" for="desb-veiculo">Veículo e placa</label>
+                                    <input id="desb-veiculo" class="inp" placeholder="Ex.: Fiat Uno, placa ABC1D23" autocomplete="off">
+                                </div>
+                                <div>
+                                    <label class="lbl" for="desb-veiculo-motivo">Motivo</label>
+                                    <select id="desb-veiculo-motivo" class="inp"></select>
+                                </div>
+                            </div>
+                            <div data-show-if="desb-veiculo-motivo=outro" class="hidden mt-3">
+                                <textarea id="desb-veiculo-outro" class="inp" rows="2" placeholder="Explique o motivo..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pesquisa de endereço -->
+                    <div data-types="pesquisaEndereco" class="hidden mt-5 space-y-3">
+                        <div class="grid grid-cols-1 md:grid-cols-6 gap-3">
+                            <div class="md:col-span-3">
+                                <label class="lbl" for="pesq-nome">Nome da parte a localizar</label>
+                                <input id="pesq-nome" class="inp uppercase" autocomplete="off">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="lbl" for="pesq-cpf">CPF/CNPJ dela <span class="font-normal text-gray-400">(se souber)</span></label>
+                                <input id="pesq-cpf" class="inp cpf-input" inputmode="numeric" autocomplete="off">
+                            </div>
+                            <div class="md:col-span-1">
+                                <label class="lbl" for="pesq-fim">Para</label>
+                                <select id="pesq-fim" class="inp">
+                                    <option value="citação">citação</option>
+                                    <option value="intimação">intimação</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="pesq-sisbajud" class="chk" checked> SISBAJUD</label>
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="pesq-infojud" class="chk" checked> INFOJUD</label>
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="pesq-renajud" class="chk" checked> RENAJUD</label>
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="pesq-siel" class="chk" checked> SIEL</label>
+                        </div>
+                    </div>
+
+                    <!-- Juntada -->
+                    <div data-types="juntada" class="hidden mt-5 space-y-3">
+                        <div>
+                            <label class="lbl" for="juntada-fim">Para que servem os documentos?</label>
+                            <select id="juntada-fim" class="inp">
+                                <option value="em cumprimento à determinação judicial">cumprir determinação do juiz</option>
+                                <option value="para comprovar os fatos alegados">comprovar os fatos alegados</option>
+                                <option value="para comprovar o pagamento realizado">comprovar pagamento</option>
+                                <option value="para comprovar o descumprimento da obrigação pela parte contrária">comprovar o descumprimento pela parte contrária</option>
+                                <option value="para regularizar sua qualificação/representação nos autos">regularizar qualificação/representação (documentos pessoais, contrato social, carta de preposição)</option>
+                                <option value="outro">Outro (escrever)</option>
+                            </select>
+                        </div>
+                        <div data-show-if="juntada-fim=outro" class="hidden">
+                            <input id="juntada-outro" class="inp" placeholder="Ex.: para comprovar o novo orçamento do conserto" autocomplete="off">
+                        </div>
+                        <p class="hint">Relacione os documentos em "Documentos anexos", logo abaixo do texto.</p>
+                    </div>
+
+                    <!-- Desistência / extinção -->
+                    <div data-types="desistencia" class="hidden mt-5 space-y-3">
+                        <div class="seg">
+                            <label><input type="radio" name="desist-tipo" value="total" checked><span>Desistir da ação</span></label>
+                            <label><input type="radio" name="desist-tipo" value="parcial"><span>Só quanto a um dos réus</span></label>
+                            <label><input type="radio" name="desist-tipo" value="execucao"><span>Desistir da execução</span></label>
+                            <label><input type="radio" name="desist-tipo" value="semBens"><span>Sem bens: extinção + certidão de crédito</span></label>
+                        </div>
+                        <div data-show-if="desist-tipo=parcial" class="hidden">
+                            <label class="lbl" for="desist-nome">Nome do réu que sai do processo</label>
+                            <input id="desist-nome" class="inp uppercase" autocomplete="off">
+                        </div>
+                    </div>
+
+                    <!-- Nomeação de advogado -->
+                    <div data-types="nomeacaoDefensoria" class="hidden mt-5">
+                        <label class="lbl" for="nomeacao-fim">Advogado para quê?</label>
+                        <select id="nomeacao-fim" class="inp">
+                            <option value="feito">acompanhar o processo (geral)</option>
+                            <option value="recurso">recorrer da sentença (pede suspensão do prazo)</option>
+                            <option value="contrarrazoes">responder ao recurso da outra parte (pede suspensão do prazo)</option>
+                            <option value="defesa">apresentar defesa (pede suspensão do prazo)</option>
+                            <option value="audiencia">acompanhar na audiência</option>
                         </select>
                     </div>
-                    <textarea id="desbloqueio-motivo-outro" class="hidden inp auto-field md:col-span-2" rows="2" placeholder="Especifique a origem do valor..."></textarea>
+
+                    <!-- Desarquivamento -->
+                    <div data-types="desarquivamento" class="hidden mt-5 space-y-3">
+                        <div>
+                            <label class="lbl" for="desarq-motivo">Motivo</label>
+                            <select id="desarq-motivo" class="inp">
+                                <option value="para o prosseguimento da execução">prosseguir com a execução</option>
+                                <option value="em razão do descumprimento do acordo pela parte contrária">acordo descumprido</option>
+                                <option value="para o levantamento de valores depositados nos autos">levantar valores depositados</option>
+                                <option value="para consulta e extração de cópias">consulta/cópias</option>
+                                <option value="outro">Outro (escrever)</option>
+                            </select>
+                        </div>
+                        <div data-show-if="desarq-motivo=outro" class="hidden">
+                            <input id="desarq-outro" class="inp" placeholder="Ex.: para a retirada de restrição do veículo" autocomplete="off">
+                        </div>
+                    </div>
+
+                    <!-- Certidão -->
+                    <div data-types="certidao" class="hidden mt-5">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div>
+                            <label class="lbl" for="cert-tipo">Qual certidão?</label>
+                            <select id="cert-tipo" class="inp">
+                                <option value="objeto">Objeto e pé</option>
+                                <option value="transito">Trânsito em julgado</option>
+                                <option value="protesto">Para protesto da dívida (art. 517 do CPC)</option>
+                                <option value="credito">Certidão de crédito</option>
+                                <option value="outro">Outra (escrever)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="lbl" for="cert-fim"><span data-show-if="cert-tipo=outro" class="hidden">Qual certidão e para quê</span><span data-show-if="cert-tipo=objeto|transito|protesto|credito">Finalidade <span class="font-normal text-gray-400">(opcional)</span></span></label>
+                            <input id="cert-fim" class="inp" placeholder="Ex.: apresentação ao INSS / ao empregador" autocomplete="off">
+                        </div>
+                    </div>
+                    </div>
+
+                    <!-- Ausência à audiência -->
+                    <div data-types="ausencia" class="hidden mt-5 space-y-3">
+                        <div class="grid grid-cols-1 md:grid-cols-6 gap-3">
+                            <div class="md:col-span-1">
+                                <label class="lbl" for="aus-data">Data da audiência</label>
+                                <input id="aus-data" class="inp date-input" placeholder="DD/MM/AAAA" autocomplete="off">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="lbl" for="aus-tipo">Audiência</label>
+                                <select id="aus-tipo" class="inp">
+                                    <option value="de conciliação">de conciliação</option>
+                                    <option value="de instrução e julgamento">de instrução e julgamento</option>
+                                    <option value="">não especificar</option>
+                                </select>
+                            </div>
+                            <div class="md:col-span-3">
+                                <label class="lbl" for="aus-motivo">Motivo da falta</label>
+                                <select id="aus-motivo" class="inp">
+                                    <option value="por motivo de saúde, conforme atestado anexo">saúde (com atestado)</option>
+                                    <option value="em razão de compromisso de trabalho inadiável">trabalho</option>
+                                    <option value="por não ter tomado conhecimento da data designada">não soube da data / não recebeu a intimação</option>
+                                    <option value="em razão de problemas técnicos de conexão, que impediram o acesso à audiência virtual">problema de conexão (audiência virtual)</option>
+                                    <option value="em razão de imprevisto no deslocamento até o Fórum">imprevisto no transporte</option>
+                                    <option value="outro">Outro (escrever)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div data-show-if="aus-motivo=outro" class="hidden">
+                            <input id="aus-outro" class="inp" placeholder="Complete a frase: não pôde comparecer... (ex.: em razão do falecimento de familiar)" autocomplete="off">
+                        </div>
+                        <div>
+                            <span class="lbl">O que pede</span>
+                            <div class="seg">
+                                <label><input type="radio" name="aus-pedido" value="redesignar" checked><span>Nova data</span></label>
+                                <label title="Autor faltou e o processo foi extinto: pede reconsideração ou, ao menos, isenção das custas (art. 51, § 2º)"><input type="radio" name="aus-pedido" value="extinto"><span>Autor: processo já extinto (isentar custas)</span></label>
+                                <label title="Réu faltou: pede que não seja aplicada a revelia"><input type="radio" name="aus-pedido" value="revelia"><span>Réu: afastar a revelia</span></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pedidos sobre a audiência -->
+                    <div data-types="audiencia" class="hidden mt-5 space-y-3">
+                        <div class="seg">
+                            <label><input type="radio" name="aud-pedido" value="redesignar" checked><span>Mudar a data</span></label>
+                            <label><input type="radio" name="aud-pedido" value="virtual"><span>Participar por vídeo</span></label>
+                            <label><input type="radio" name="aud-pedido" value="presencial"><span>Participar presencialmente (sem internet/celular)</span></label>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-6 gap-3">
+                            <div class="md:col-span-1">
+                                <label class="lbl" for="aud-data">Data da audiência</label>
+                                <input id="aud-data" class="inp date-input" placeholder="DD/MM/AAAA" autocomplete="off">
+                            </div>
+                            <div class="md:col-span-5" data-show-if="aud-pedido=redesignar|virtual">
+                                <label class="lbl" for="aud-motivo">Motivo <span class="font-normal text-gray-400">- complete: "em razão de..."</span></label>
+                                <input id="aud-motivo" class="inp" placeholder="Ex.: viagem a trabalho já agendada / residir em outra cidade" autocomplete="off">
+                            </div>
+                        </div>
+                        <div data-show-if="aud-pedido=virtual" class="hidden">
+                            <div class="grid grid-cols-1 md:grid-cols-6 gap-3">
+                                <div class="md:col-span-2">
+                                    <label class="lbl" for="aud-tel">WhatsApp para receber o link</label>
+                                    <input id="aud-tel" class="inp phone-input" inputmode="tel" autocomplete="off">
+                                </div>
+                                <div class="md:col-span-4">
+                                    <label class="lbl" for="aud-email">E-mail</label>
+                                    <input id="aud-email" class="inp" inputmode="email" autocomplete="off">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Proposta de acordo -->
+                    <div data-types="proposta" class="hidden mt-5 space-y-3">
+                        <div class="grid grid-cols-2 md:grid-cols-6 gap-3">
+                            <div class="md:col-span-2">
+                                <label class="lbl" for="prop-total">Valor total proposto (R$)</label>
+                                <input id="prop-total" class="inp money-input" inputmode="decimal" placeholder="3.000,00" autocomplete="off">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="lbl" for="prop-entrada">Entrada (R$) <span class="font-normal text-gray-400">opcional</span></label>
+                                <input id="prop-entrada" class="inp money-input" inputmode="decimal" autocomplete="off">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="lbl" for="prop-entrada-data">Entrada até</label>
+                                <input id="prop-entrada-data" class="inp date-input" placeholder="DD/MM/AAAA" autocomplete="off">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="lbl" for="prop-n">Nº de parcelas <span class="font-normal text-gray-400">(1 = à vista)</span></label>
+                                <input id="prop-n" class="inp" inputmode="numeric" value="1" autocomplete="off">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="lbl" for="prop-venc">1º vencimento</label>
+                                <input id="prop-venc" class="inp date-input" placeholder="DD/MM/AAAA" autocomplete="off">
+                            </div>
+                            <div class="col-span-2 md:col-span-2">
+                                <label class="lbl" for="prop-forma">Como paga</label>
+                                <select id="prop-forma" class="inp">
+                                    <option value="mediante depósito judicial vinculado aos autos">depósito judicial no processo</option>
+                                    <option value="mediante transferência bancária/PIX diretamente à parte credora, em conta a ser por ela indicada">PIX/transferência direto ao credor</option>
+                                    <option value="mediante boleto bancário a ser emitido pela parte credora">boleto emitido pelo credor</option>
+                                </select>
+                            </div>
+                        </div>
+                        <p id="prop-resumo" class="hint"></p>
+                        <label class="flex items-center gap-2 cursor-pointer text-sm font-medium text-gray-800"><input type="checkbox" id="prop-suspender" class="chk"> Pedir que a penhora fique suspensa até a resposta da outra parte</label>
+                    </div>
+
+                    <!-- Resposta à proposta -->
+                    <div data-types="respostaProposta" class="hidden mt-5 space-y-3">
+                        <div class="seg">
+                            <label><input type="radio" name="resp-tipo" value="aceita" checked><span>Aceita</span></label>
+                            <label><input type="radio" name="resp-tipo" value="recusa"><span>Não aceita</span></label>
+                            <label><input type="radio" name="resp-tipo" value="contra"><span>Faz contraproposta</span></label>
+                        </div>
+                        <div data-show-if="resp-tipo=aceita">
+                            <label class="flex items-center gap-2 cursor-pointer text-sm font-medium text-gray-800"><input type="checkbox" id="resp-banco" class="chk"> Informar conta/PIX para receber os pagamentos</label>
+                        </div>
+                        <div data-show-if="resp-tipo=contra" class="hidden">
+                            <label class="lbl" for="resp-contra">Contraproposta</label>
+                            <textarea id="resp-contra" class="inp" rows="2" placeholder="Ex.: aceita receber R$ 2.500,00 em 5 parcelas de R$ 500,00, a primeira em 10/01/2027"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Pagamento / quitação -->
+                    <div data-types="quitacao" class="hidden mt-5 space-y-3">
+                        <div>
+                            <label class="lbl" for="quit-tipo">O que a parte informa?</label>
+                            <select id="quit-tipo" class="inp">
+                                <option value="credorRecebeu">CREDOR: recebeu tudo - dá quitação e pede extinção</option>
+                                <option value="credorObrigacao">CREDOR: a outra parte cumpriu a obrigação (conserto, entrega, exclusão do nome...)</option>
+                                <option value="devedorPagou">DEVEDOR: pagou a dívida inteira - pede extinção</option>
+                                <option value="devedorParcela">DEVEDOR: pagou parcela(s) do acordo - só junta comprovante</option>
+                                <option value="devedorCumpriu">DEVEDOR: cumpriu a obrigação determinada</option>
+                            </select>
+                        </div>
+                        <div data-show-if="quit-tipo=devedorPagou|devedorParcela" class="hidden">
+                            <div class="grid grid-cols-2 md:grid-cols-6 gap-3">
+                                <div class="md:col-span-2">
+                                    <label class="lbl" for="quit-valor">Valor pago (R$) <span class="font-normal text-gray-400">opcional</span></label>
+                                    <input id="quit-valor" class="inp money-input" inputmode="decimal" autocomplete="off">
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="lbl" for="quit-data">Data do pagamento</label>
+                                    <input id="quit-data" class="inp date-input" placeholder="DD/MM/AAAA" autocomplete="off">
+                                </div>
+                                <div class="col-span-2 md:col-span-2">
+                                    <label class="lbl" for="quit-forma">Como pagou</label>
+                                    <select id="quit-forma" class="inp">
+                                        <option value="mediante depósito judicial nos autos">depósito judicial</option>
+                                        <option value="diretamente à parte credora">direto ao credor</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div data-show-if="quit-tipo=devedorPagou|devedorCumpriu" class="hidden">
+                            <label class="flex items-center gap-2 cursor-pointer text-sm font-medium text-gray-800"><input type="checkbox" id="quit-restricoes" class="chk" checked> Pedir a retirada de bloqueios e restrições (SISBAJUD, RENAJUD, SERASAJUD, protesto)</label>
+                        </div>
+                    </div>
+
+                    <!-- Levantamento (MLE) -->
+                    <div data-types="levantamento" class="hidden mt-5 space-y-3">
+                        <div class="grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
+                            <div class="md:col-span-2">
+                                <label class="lbl" for="lev-valor">Valor a levantar (R$) <span class="font-normal text-gray-400">opcional</span></label>
+                                <input id="lev-valor" class="inp money-input" inputmode="decimal" autocomplete="off">
+                            </div>
+                            <div class="md:col-span-4">
+                                <div class="seg">
+                                    <label><input type="radio" name="lev-forma" value="conta" checked><span>Transferir para conta</span></label>
+                                    <label><input type="radio" name="lev-forma" value="banco"><span>Sacar na agência</span></label>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="lbl">Esse valor quita a dívida?</span>
+                            <div class="seg">
+                                <label><input type="radio" name="lev-quit" value="nada" checked><span>Não mencionar</span></label>
+                                <label><input type="radio" name="lev-quit" value="quitacao"><span>Sim: dá quitação e pede extinção</span></label>
+                                <label><input type="radio" name="lev-quit" value="saldo"><span>Não: ainda falta receber</span></label>
+                            </div>
+                        </div>
+                        <div data-show-if="lev-quit=saldo" class="hidden">
+                            <label class="lbl" for="lev-saldo">Quanto ainda falta (R$) <span class="font-normal text-gray-400">opcional</span></label>
+                            <input id="lev-saldo" class="inp money-input md:w-1/3" inputmode="decimal" autocomplete="off">
+                        </div>
+                    </div>
+
+                    <!-- Dados bancários (levantamento e aceite de proposta) -->
+                    <div id="bank-block" class="hidden mt-4 p-3 border border-indigo-100 bg-indigo-50/40 rounded-xl">
+                        <h3 class="text-sm font-bold text-gray-700 mb-2">Dados bancários <span class="font-normal text-gray-500">- a conta deve ser da própria parte</span></h3>
+                        <div class="grid grid-cols-2 md:grid-cols-6 gap-3">
+                            <div class="col-span-2 md:col-span-3">
+                                <label class="lbl" for="bank-nome">Banco</label>
+                                <input id="bank-nome" class="inp" list="bank-list" placeholder="Digite o nome ou o código" autocomplete="off">
+                            </div>
+                            <div class="md:col-span-1">
+                                <label class="lbl" for="bank-agencia">Agência</label>
+                                <input id="bank-agencia" class="inp" inputmode="numeric" autocomplete="off">
+                            </div>
+                            <div class="md:col-span-1">
+                                <label class="lbl" for="bank-conta">Conta e dígito</label>
+                                <input id="bank-conta" class="inp" placeholder="12345-6" autocomplete="off">
+                            </div>
+                            <div class="col-span-2 md:col-span-1">
+                                <label class="lbl" for="bank-tipo">Tipo</label>
+                                <select id="bank-tipo" class="inp">
+                                    <option value="conta corrente">corrente</option>
+                                    <option value="conta poupança">poupança</option>
+                                </select>
+                            </div>
+                            <div class="col-span-2 md:col-span-3">
+                                <label class="lbl" for="bank-titular">Titular <span class="font-normal text-gray-400">(em branco = 1º solicitante)</span></label>
+                                <input id="bank-titular" class="inp uppercase" autocomplete="off">
+                            </div>
+                            <div class="col-span-2 md:col-span-3">
+                                <label class="lbl" for="bank-cpf">CPF/CNPJ do titular <span class="font-normal text-gray-400">(em branco = o do solicitante)</span></label>
+                                <input id="bank-cpf" class="inp cpf-input" inputmode="numeric" autocomplete="off">
+                            </div>
+                            <div id="bank-pix-wrap" class="col-span-2 md:col-span-6">
+                                <label class="lbl" for="bank-pix">Chave PIX <span class="font-normal text-gray-400">(opcional)</span></label>
+                                <input id="bank-pix" class="inp" autocomplete="off">
+                            </div>
+                        </div>
+                    </div>
+                    <datalist id="bank-list">
+                        <option value="001 - Banco do Brasil"></option>
+                        <option value="104 - Caixa Econômica Federal"></option>
+                        <option value="237 - Bradesco"></option>
+                        <option value="341 - Itaú Unibanco"></option>
+                        <option value="033 - Santander"></option>
+                        <option value="260 - Nubank"></option>
+                        <option value="077 - Banco Inter"></option>
+                        <option value="336 - C6 Bank"></option>
+                        <option value="756 - Sicoob"></option>
+                        <option value="748 - Sicredi"></option>
+                        <option value="290 - PagBank"></option>
+                        <option value="323 - Mercado Pago"></option>
+                        <option value="380 - PicPay"></option>
+                        <option value="422 - Banco Safra"></option>
+                        <option value="212 - Banco Original"></option>
+                        <option value="623 - Banco Pan"></option>
+                        <option value="318 - Banco BMG"></option>
+                    </datalist>
+
+                    <!-- Descumprimento de liminar / obrigação de fazer -->
+                    <div data-types="descumprimentoObrigacao" class="hidden mt-5 space-y-3">
+                        <div class="grid grid-cols-1 md:grid-cols-6 gap-3">
+                            <div class="md:col-span-2">
+                                <label class="lbl" for="obr-origem">Obrigação determinada</label>
+                                <select id="obr-origem" class="inp">
+                                    <option value="na decisão liminar (tutela de urgência)">na liminar</option>
+                                    <option value="na sentença">na sentença</option>
+                                    <option value="no acordo homologado">no acordo</option>
+                                </select>
+                            </div>
+                            <div class="md:col-span-4">
+                                <label class="lbl" for="obr-desc">O que a outra parte deveria ter feito e não fez?</label>
+                                <input id="obr-desc" class="inp" placeholder="Ex.: restabelecer o fornecimento de energia / excluir o nome do SERASA / entregar o produto" autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="space-y-2 p-3 border rounded-xl text-sm font-medium">
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="obr-intimar" class="chk" checked> Intimar para cumprir imediatamente, sob pena de multa diária</label>
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="obr-multa" class="chk" checked> Aplicar a multa já fixada</label>
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="obr-majorar" class="chk"> Aumentar a multa</label>
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="obr-perdas" class="chk"> Converter em perdas e danos (receber em dinheiro)</label>
+                        </div>
+                    </div>
+
+                    <!-- Impugnação / embargos -->
+                    <div data-types="impugnacao" class="hidden mt-5 space-y-3">
+                        <div class="grid grid-cols-1 md:grid-cols-6 gap-3">
+                            <div class="md:col-span-4">
+                                <label class="lbl" for="imp-motivo">Principal alegação</label>
+                                <select id="imp-motivo" class="inp">
+                                    <option value="excesso">O valor cobrado está errado / maior que o devido</option>
+                                    <option value="pagamento">A dívida já foi paga</option>
+                                    <option value="citacao">Não foi citado(a) - o processo correu sem seu conhecimento</option>
+                                    <option value="outro">Outra (só o texto abaixo)</option>
+                                </select>
+                            </div>
+                            <div class="md:col-span-2" data-show-if="imp-motivo=excesso">
+                                <label class="lbl" for="imp-valor">Valor que entende devido <span class="font-normal text-gray-400">opcional</span></label>
+                                <input id="imp-valor" class="inp money-input" inputmode="decimal" autocomplete="off">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="lbl" for="imp-texto">Explicação da parte (com as palavras dela)</label>
+                            <textarea id="imp-texto" class="inp" rows="3" placeholder="Cada linha vira um parágrafo."></textarea>
+                        </div>
+                        <label class="flex items-center gap-2 cursor-pointer text-sm font-medium text-gray-800"><input type="checkbox" id="imp-suspender" class="chk" checked> Pedir a suspensão da penhora/levantamento até a decisão</label>
+                    </div>
                 </div>
             </section>
 
