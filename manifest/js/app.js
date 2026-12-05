@@ -1686,6 +1686,8 @@ document.addEventListener('DOMContentLoaded', () => {
     addAcordoParte();
     // multa padrão do acordo = a mesma lembrada pela calculadora de descumprimento
     { const o = [...$('prop-multa').options].find(x => x.value === String(store.get('penalty', 20))) || $('prop-multa').options[2]; o.defaultSelected = true; $('prop-multa').value = o.value; }
+    // a barra de ações é fixa no rodapé: reserva no fim da página a altura real dela (no celular ela quebra em mais linhas)
+    { const bar = $('action-bar'), fit = () => { $('page-wrap').style.paddingBottom = (bar.offsetHeight + 24) + 'px'; }; fit(); if (window.ResizeObserver) new ResizeObserver(fit).observe(bar); window.addEventListener('resize', fit); }
     // link direto para um pedido: /manifest/#parcelamento916, /manifest/#acordo ...
     const hashType = decodeURIComponent(location.hash.slice(1));
     if (TYPES[hashType]) { $('manifestation-type').value = hashType; prevType = hashType; }

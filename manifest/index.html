@@ -56,7 +56,7 @@
 </head>
 
 <body class="bg-slate-100 min-h-screen">
-    <div class="max-w-5xl mx-auto px-3 md:px-6 pt-5 pb-28">
+    <div id="page-wrap" class="max-w-5xl mx-auto px-3 md:px-6 pt-5 pb-28">
 
         <header class="flex flex-col md:flex-row md:items-end md:justify-between gap-3 mb-5">
             <div>
@@ -660,6 +660,7 @@
                             </div>
                         </div>
                         <p id="prop-resumo" class="hint"></p>
+                        <p class="hint" data-show-if="manifestation-type=proposta">Precisa de juros nas parcelas, valor fixo de parcela ou tabela das parcelas no PDF? Use a <a class="text-indigo-600 underline" href="/parcelamento/index.html" target="_blank" rel="noopener">calculadora de proposta de acordo</a> (abre em outra aba).</p>
                         <div class="space-y-2 text-sm font-medium text-gray-800">
                             <div id="prop-banco-wrap"><label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="prop-banco" class="chk"> Informar a conta/PIX do credor para os pagamentos</label></div>
                             <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="prop-antecipado" class="chk" checked> Atraso antecipa o vencimento das demais parcelas</label>
@@ -704,6 +705,7 @@
                                 </div>
                             </div>
                             <p id="p916-resumo" class="hint mt-2"></p>
+                            <p class="hint mt-1">Dívida de um valor só e quer a tabela das parcelas com os juros? Use a <a class="text-indigo-600 underline" href="/parcelamento/index.html?operacao=cpc-916" target="_blank" rel="noopener">calculadora de parcelamento do art. 916</a> (abre em outra aba).</p>
                             <div class="seg mt-2">
                                 <label><input type="radio" name="p916-dep" value="feito" checked><span>Já depositou a entrada (comprovante anexo)</span></label>
                                 <label><input type="radio" name="p916-dep" value="prazo"><span>Ainda vai depositar (pede 5 dias)</span></label>
@@ -1087,7 +1089,7 @@
         </div>
 
         <!-- Barra de ações -->
-        <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-gray-200 z-40">
+        <div id="action-bar" class="fixed bottom-0 inset-x-0 bg-white border-t border-gray-300 z-40" style="box-shadow: 0 -4px 12px rgba(15, 23, 42, .08)">
             <div class="max-w-5xl mx-auto px-3 md:px-6 py-3 flex flex-wrap items-center justify-end gap-2">
                 <div id="actions-manifest" class="flex flex-wrap items-center justify-end gap-2 w-full">
                     <span id="actions-total" class="mr-auto text-sm text-gray-600"></span>
